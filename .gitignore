@@ -1,0 +1,22 @@
+# .NET (PlcApiServer)
+PlcApiServer/bin/
+PlcApiServer/obj/
+PlcApiServer/publish/
+
+# Java / Maven (sample_pro)
+sample_pro/target/
+*.war
+sample_pro/.m2/
+sample_pro/.m2repo/
+sample_pro/.m2home
+
+# DB dump (too large for source control)
+0724DB.sql
+
+# Logs
+*.log
+
+# OS / editor
+.vs/
+.idea/
+Thumbs.db
