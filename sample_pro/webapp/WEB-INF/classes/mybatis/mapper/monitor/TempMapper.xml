@@ -13,6 +13,7 @@
         <result property="colName"   column="col_name"/>
         <result property="trendName" column="trend_name"/>
         <result property="equipId"   column="equip_id"/>
+        <result property="scale"     column="scale"/>
         <result property="enabled"   column="enabled"/>
         <result property="createdAt" column="created_at"/>
         <result property="updatedAt" column="updated_at"/>
@@ -62,6 +63,18 @@
         ADD COLUMN equip_id VARCHAR(20) NULL DEFAULT NULL
     </update>
 
+    <update id="addScaleColumn" statementType="STATEMENT">
+        ALTER TABLE tb_temp_tag
+        ADD COLUMN scale VARCHAR(20) NULL DEFAULT NULL
+        COMMENT '스냅샷 저장 전 원시값(raw)에 적용할 보정식. 맨 앞 1글자가 연산자, 나머지가 숫자.
+  +50   -&gt; raw + 50   (더하기)
+  -100  -&gt; raw - 100  (빼기)
+  *0.01 -&gt; raw * 0.01 (곱하기)
+  /2    -&gt; raw / 2    (나누기)
+  NULL 또는 빈 문자열 -&gt; 보정 안 함(raw 그대로 저장)
+  주의: 반드시 +,-,*,/ 중 하나로 시작해야 함. 기호 없이 숫자만 넣으면 무시되고 raw 그대로 저장됨(안전장치).'
+    </update>
+
     <update id="ensureTempHistoryTable" statementType="STATEMENT">
         CREATE TABLE IF NOT EXISTS tb_temp_history (
             history_id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -91,7 +104,7 @@
 
     <!-- Temp tags -->
     <select id="selectTempTagList" resultMap="tempTagMap">
-        SELECT temp_id, tag_name, address, plc_id, col_name, trend_name, equip_id, enabled,
+        SELECT temp_id, tag_name, address, plc_id, col_name, trend_name, equip_id, scale, enabled,
                DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at,
                DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updated_at
         FROM   tb_temp_tag
@@ -99,7 +112,7 @@
     </select>
 
     <select id="selectTempTagById" parameterType="int" resultMap="tempTagMap">
-        SELECT temp_id, tag_name, address, plc_id, col_name, trend_name, equip_id, enabled,
+        SELECT temp_id, tag_name, address, plc_id, col_name, trend_name, equip_id, scale, enabled,
                DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at,
                DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updated_at
         FROM   tb_temp_tag
@@ -108,7 +121,7 @@
     </select>
 
     <select id="selectTempTagsMissingColName" resultMap="tempTagMap">
-        SELECT temp_id, tag_name, address, plc_id, col_name, trend_name, equip_id, enabled,
+        SELECT temp_id, tag_name, address, plc_id, col_name, trend_name, equip_id, scale, enabled,
                DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at,
                DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updated_at
         FROM   tb_temp_tag
@@ -121,23 +134,27 @@
 
     <insert id="insertTempTag" parameterType="com.sample_pro.domain.TempTag"
             useGeneratedKeys="true" keyProperty="tempId">
-        INSERT INTO tb_temp_tag (tag_name, address, plc_id, col_name, equip_id, enabled)
-        VALUES (#{tagName}, #{address}, #{plcId}, #{colName}, #{equipId}, #{enabled})
+        INSERT INTO tb_temp_tag (tag_name, address, plc_id, col_name, trend_name, equip_id, scale, enabled)
+        VALUES (#{tagName}, #{address}, #{plcId}, #{colName}, #{trendName}, #{equipId}, #{scale}, #{enabled})
         ON DUPLICATE KEY UPDATE
-            tag_name = VALUES(tag_name),
-            col_name = VALUES(col_name),
-            equip_id = VALUES(equip_id),
-            enabled  = VALUES(enabled)
+            tag_name   = VALUES(tag_name),
+            col_name   = VALUES(col_name),
+            trend_name = VALUES(trend_name),
+            equip_id   = VALUES(equip_id),
+            scale      = VALUES(scale),
+            enabled    = VALUES(enabled)
     </insert>
 
     <update id="updateTempTag" parameterType="com.sample_pro.domain.TempTag">
         UPDATE tb_temp_tag
-        SET    tag_name = #{tagName},
-               address  = #{address},
-               plc_id   = #{plcId},
-               col_name = #{colName},
-               equip_id = #{equipId},
-               enabled  = #{enabled}
+        SET    tag_name   = #{tagName},
+               address    = #{address},
+               plc_id     = #{plcId},
+               col_name   = #{colName},
+               trend_name = #{trendName},
+               equip_id   = #{equipId},
+               scale      = #{scale},
+               enabled    = #{enabled}
         WHERE  temp_id = #{tempId}
     </update>
 

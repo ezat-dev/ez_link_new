@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.HashMap;
 import java.util.List;
@@ -20,11 +21,20 @@ public class TagController {
     @Autowired
     private TagService tagService;
 
+    // C# PlcApiServer 주소 — folders_tags 실시간값(LiveTagMonitorService)을 프록시로 가져올 때만 사용
+    private static final String CSHARP = "http://localhost:5050";
+    private final RestTemplate rest = new RestTemplate();
+
     // ══ 페이지 ═══════════════════════════════════════════
 
     @RequestMapping(value = "/TagWorkPage", method = RequestMethod.GET)
     public String tagWorkPage(Model model) {
         return "/monitoring/TagWorkPage.jsp";
+    }
+
+    @RequestMapping(value = "/TagMonitorPage", method = RequestMethod.GET)
+    public String tagMonitorPage(Model model) {
+        return "/monitoring/TagMonitorPage.jsp";
     }
 
     // ══ 폴더 ═════════════════════════════════════════════
@@ -125,6 +135,20 @@ public class TagController {
             return ResponseEntity.ok(ok());
         } catch (Exception e) {
             return ResponseEntity.ok(err("태그 삭제 실패: " + e.getMessage()));
+        }
+    }
+
+    // ══ 실시간값 (LiveTagMonitorService 프록시) ══════════════════════════════
+
+    // folders_tags의 최신값 조회 — PLC 통신 없이 C# 메모리 캐시를 그대로 받아온다.
+    @RequestMapping(value = "/live/values", method = RequestMethod.GET)
+    @ResponseBody
+    public ResponseEntity<?> liveValues() {
+        try {
+            Map<?, ?> res = rest.getForObject(CSHARP + "/api/foldertag/values", Map.class);
+            return ResponseEntity.ok(res);
+        } catch (Exception e) {
+            return ResponseEntity.ok(err("실시간값 조회 실패: " + e.getMessage()));
         }
     }
 

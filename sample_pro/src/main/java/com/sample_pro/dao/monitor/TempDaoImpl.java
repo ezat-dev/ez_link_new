@@ -39,6 +39,11 @@ public class TempDaoImpl implements TempDao {
     }
 
     @Override
+    public void addScaleColumn() {
+        sqlSession.update("TempMapper.addScaleColumn");
+    }
+
+    @Override
     public void ensureTempHistoryTable() {
         sqlSession.update("TempMapper.ensureTempHistoryTable");
     }

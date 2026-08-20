@@ -12,6 +12,7 @@ public interface TempDao {
     int countTempTagColumn(String colName);
     void addTempTagColName();
     void addEquipIdColumn();
+    void addScaleColumn();
     void ensureTempHistoryTable();
     void ensureTempSnapshotTable();
     void addTempSnapshotColumn(String colName);

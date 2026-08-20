@@ -91,6 +91,41 @@ public partial class PlcService
         return await LsReadWordsAsync(startD, count, (device ?? "D").ToUpperInvariant());
     }
 
+    //  여러 (start,count) 구간을 한 번에 읽어 "주소 → 값" 맵으로 합쳐서 반환한다.
+    //  AlarmMonitorService/TempMonitorService처럼 한 폴링 주기에 같은 PLC를 여러 청크로 나눠
+    //  읽어야 하는 폴러 전용 — 미쓰비시는 청크마다 새 TCP 연결을 맺지 않고 연결 1개로 전부 처리해서
+    //  (동시 접속 슬롯이 적은 FX5UC 내장 이더넷 포트 등에서) 연결이 자주 끊기는 문제를 줄인다.
+    //  LS/Modbus는 이미 영구 연결(_tcp/_ns)을 재사용하므로 굳이 배치할 필요가 없어 기존 방식대로 순회한다.
+    //  onRangeError: 구간 하나가 실패했을 때 호출자가 로그를 남길 수 있게 하는 콜백(선택).
+    public async Task<Dictionary<int, int>> ReadWordsBatchAsync(
+        List<(int Start, int Count)> ranges, string device = "D",
+        Action<int, int, Exception>? onRangeError = null)
+    {
+        var type = (PlcType ?? "LS").ToUpperInvariant();
+        if (type == "MITSUBISHI")
+        {
+            byte deviceCode = GetMitsubishiDeviceCode(device);
+            bool isBit = IsMitsubishiBitDevice(device);
+            return await MitsubishiReadWordsBatchAsync(ranges, deviceCode, isBit, onRangeError);
+        }
+
+        var result = new Dictionary<int, int>();
+        foreach (var (start, count) in ranges)
+        {
+            try
+            {
+                ushort[] values = await ReadWordsAsync(start, count, device);
+                for (int i = 0; i < values.Length; i++)
+                    result[start + i] = values[i];
+            }
+            catch (Exception ex)
+            {
+                onRangeError?.Invoke(start, count, ex);
+            }
+        }
+        return result;
+    }
+
     //  읽기 - BIT
     //  device : 미쓰비시(M/L/X/Y/B 등, 기본값 "M") / LS(M/L/P, 기본값 "M" — D는 비트 불가).
     //           MODBUS_TCP는 device를 무시하고 address 자체가 영역(0x/1x/2x)을 나타낸다.

@@ -7,8 +7,6 @@
 <head>
     <meta charset="UTF-8">
     <title>TEMP LOGGER</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<%=ctx%>/css/monitoring/monitor_nav.css">
 
 <style>
@@ -45,9 +43,9 @@
   --text-s:        #4a6a88;
   --text-dim:      #1a2e45;
 
-  --font-mono:     'Share Tech Mono', monospace;
-  --font-hud:      'Orbitron', sans-serif;
-  --font-ui:       'Noto Sans KR', sans-serif;
+  --font-mono:     '맑은 고딕', 'Malgun Gothic', sans-serif;
+  --font-hud:      '맑은 고딕', 'Malgun Gothic', sans-serif;
+  --font-ui:       '맑은 고딕', 'Malgun Gothic', sans-serif;
 
   --radius:        5px;
   --tr-h:          32px;
@@ -60,7 +58,7 @@ body {
   background: var(--bg);
   color: var(--text-p);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 13px;
   height: 100%;
   display: flex; flex-direction: column;
   background-image:
@@ -437,6 +435,74 @@ table tbody td:first-child {
 }
 #toast.show { opacity: 1; transform: translateY(0); }
 #toast.err  { border-color: var(--red-border); color: var(--red); box-shadow: var(--red-glow); }
+
+/* ══ BULK ADD MODAL ══ */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 10000;
+  background: rgba(2,4,10,.75);
+  align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  width: min(1400px, 96vw); height: min(820px, 92vh);
+  display: flex; flex-direction: column;
+  background: var(--bg-panel);
+  border: 1px solid var(--cyan-border);
+  border-radius: var(--radius);
+  box-shadow: 0 0 40px rgba(0,240,255,.15);
+  overflow: hidden;
+}
+.modal-head {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 18px;
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--cyan-border);
+}
+.modal-title { font-size: 16px; font-weight: 700; color: var(--cyan); text-shadow: var(--cyan-glow); }
+.modal-hint  { font-size: 11px; color: var(--text-s); }
+.modal-close {
+  margin-left: auto; width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--red-border); border-radius: 4px;
+  color: var(--red); cursor: pointer; background: transparent; font-size: 14px;
+}
+.modal-close:hover { background: rgba(255,59,92,.1); }
+.modal-body {
+  flex: 1; min-height: 0; overflow: auto; padding: 12px 18px;
+}
+.modal-foot {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--cyan-border);
+  background: var(--bg-deep);
+}
+.modal-foot .tb-spacer { flex: 1; }
+
+table.bulk-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.bulk-table th {
+  position: sticky; top: 0; z-index: 2;
+  background: #0a0d1a; color: var(--text-s);
+  font-size: 11px; font-weight: 500;
+  padding: 6px 6px; text-align: left; white-space: nowrap;
+  border-bottom: 1px solid rgba(0,240,255,.2);
+}
+table.bulk-table td { padding: 4px 5px; }
+table.bulk-table .inp, table.bulk-table .sel { height: 28px; font-size: 12px; padding: 0 6px; }
+table.bulk-table tr:hover td { background: rgba(0,240,255,.03); }
+.bulk-row-btn {
+  width: 26px; height: 26px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 3px; border: 1px solid; cursor: pointer; background: transparent;
+  font-size: 13px;
+}
+.bulk-copy { color: var(--cyan); border-color: var(--cyan-border); }
+.bulk-copy:hover { background: var(--cyan-dim); }
+.bulk-del  { color: var(--red); border-color: var(--red-border); }
+.bulk-del:hover { background: rgba(255,59,92,.1); }
+.bulk-actions { display: flex; gap: 4px; }
 </style>
 </head>
 <body class="theme-temp">
@@ -478,6 +544,7 @@ table tbody td:first-child {
       <div class="tb-section">
         <span class="tb-label yellow">TAG</span>
         <button class="btn btn-green"  onclick="addTag()">＋ ADD</button>
+        <button class="btn btn-purple" onclick="openBulkModal()">☰ LIST ADD</button>
         <button class="btn btn-cyan"   onclick="updateTag()">✎ EDIT</button>
         <button class="btn btn-red"    onclick="deleteTag()">✕ DEL</button>
         <button class="btn btn-purple" onclick="clearForm()">⊘ CLEAR</button>
@@ -534,6 +601,18 @@ table tbody td:first-child {
               <option value="0">OFF</option>
             </select>
           </div>
+          <div class="form-field">
+            <span class="form-label">컬럼명 (Col Name)</span>
+            <input class="inp" type="text" id="colName" placeholder="비워두면 태그명에서 자동 생성">
+          </div>
+          <div class="form-field">
+            <span class="form-label">트랜드명 (Trend Name)</span>
+            <input class="inp" type="text" id="trendName" placeholder="그래프에 표시할 이름">
+          </div>
+          <div class="form-field">
+            <span class="form-label">스케일 (Scale)</span>
+            <input class="inp" type="text" id="scale" placeholder="예: +50, -100, *0.01, /2  (비우면 보정 없음)">
+          </div>
         </div>
       </div>
 
@@ -583,12 +662,50 @@ table tbody td:first-child {
   </section>
 </div>
 
+<!-- ══ BULK ADD MODAL ══ -->
+<div class="modal-overlay" id="bulkModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">태그 일괄 등록 (LIST ADD)</div>
+      <div class="modal-hint">— 행 오른쪽 ⧉ 버튼으로 복사하면 주소·태그명 숫자가 자동으로 +1 됩니다</div>
+      <div class="modal-close" onclick="closeBulkModal()">✕</div>
+    </div>
+    <div class="modal-body">
+      <table class="bulk-table">
+        <thead>
+          <tr>
+            <th style="width:36px;">#</th>
+            <th style="min-width:150px;">태그명 (Tag Name)</th>
+            <th style="min-width:100px;">주소 (Address)</th>
+            <th style="min-width:150px;">PLC</th>
+            <th style="min-width:90px;">설비</th>
+            <th style="min-width:140px;">컬럼명 (Col Name)</th>
+            <th style="min-width:140px;">트랜드명 (Trend Name)</th>
+            <th style="min-width:110px;">스케일</th>
+            <th style="width:70px;">사용</th>
+            <th style="width:70px;">동작</th>
+          </tr>
+        </thead>
+        <tbody id="bulkTbody"></tbody>
+      </table>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-cyan" onclick="addBulkRow()">＋ 행 추가</button>
+      <span class="tb-spacer"></span>
+      <span class="modal-hint" id="bulkStatus"></span>
+      <button class="btn btn-purple" onclick="closeBulkModal()">취소</button>
+      <button class="btn btn-green" onclick="saveBulkRows()">전체 저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- toast -->
 <div id="toast"></div>
 
 <script>
 const base = '<%=ctx%>';
 let currentCols = [];
+let plcList = [];
 
 const PALETTE = [
   '#00f0ff','#ff6b00','#00ff88','#ffb700',
@@ -623,9 +740,10 @@ function loadPlcs() {
   fetch(base + '/alarm/plc/list')
     .then(r => r.json())
     .then(list => {
+      plcList = list || [];
       const sel = document.getElementById('plcSelect');
       sel.innerHTML = '';
-      (list || []).forEach(p => {
+      plcList.forEach(p => {
         const opt = document.createElement('option');
         opt.value = p.plcId;
         opt.textContent = p.plcId + ' (' + p.ip + ':' + p.port + ')';
@@ -714,6 +832,9 @@ function fillForm(t) {
   document.getElementById('plcSelect').value = t.plcId || '';
   document.getElementById('equipId').value = t.equipId || '';
   document.getElementById('enabled').value = t.enabled || 1;
+  document.getElementById('colName').value = t.colName || '';
+  document.getElementById('trendName').value = t.trendName || '';
+  document.getElementById('scale').value = t.scale || '';
   document.getElementById('editMode').textContent = '— EDITING  #' + t.tempId + ' —';
 }
 
@@ -723,6 +844,9 @@ function clearForm() {
   document.getElementById('address').value = '';
   document.getElementById('equipId').value = '';
   document.getElementById('enabled').value = 1;
+  document.getElementById('colName').value = '';
+  document.getElementById('trendName').value = '';
+  document.getElementById('scale').value = '';
   document.getElementById('editMode').textContent = '— NEW —';
   document.querySelectorAll('#tagTable tbody tr').forEach(r => r.classList.remove('selected'));
 }
@@ -734,7 +858,10 @@ function addTag() {
     address: document.getElementById('address').value.trim(),
     plcId: document.getElementById('plcSelect').value,
     equipId: document.getElementById('equipId').value || null,
-    enabled: parseInt(document.getElementById('enabled').value)
+    enabled: parseInt(document.getElementById('enabled').value),
+    colName: document.getElementById('colName').value.trim() || null,
+    trendName: document.getElementById('trendName').value.trim() || null,
+    scale: document.getElementById('scale').value.trim() || null
   };
   if (!tag.tagName) { toast('Tag Name required', true); return; }
   jsonFetch(base + '/temp/tag/insert', { method: 'POST', body: JSON.stringify(tag) })
@@ -753,7 +880,10 @@ function updateTag() {
     address: document.getElementById('address').value.trim(),
     plcId: document.getElementById('plcSelect').value,
     equipId: document.getElementById('equipId').value || null,
-    enabled: parseInt(document.getElementById('enabled').value)
+    enabled: parseInt(document.getElementById('enabled').value),
+    colName: document.getElementById('colName').value.trim() || null,
+    trendName: document.getElementById('trendName').value.trim() || null,
+    scale: document.getElementById('scale').value.trim() || null
   };
   jsonFetch(base + '/temp/tag/update', { method: 'POST', body: JSON.stringify(tag) })
     .then(res => {
@@ -833,7 +963,7 @@ function toggleUse(e, tempId) {
       if (!t) return;
       return jsonFetch(base + '/temp/tag/update', {
         method: 'POST',
-        body: JSON.stringify({ tempId: t.tempId, tagName: t.tagName, address: t.address, plcId: t.plcId, colName: t.colName, equipId: t.equipId || null, enabled: checked })
+        body: JSON.stringify({ tempId: t.tempId, tagName: t.tagName, address: t.address, plcId: t.plcId, colName: t.colName, trendName: t.trendName || null, equipId: t.equipId || null, scale: t.scale || null, enabled: checked })
       });
     })
     .then(res => {
@@ -851,12 +981,140 @@ function filterTagList() {
   });
 }
 
+/* ══ 일괄 등록(LIST ADD) 모달 ══════════════════════════════════ */
+let bulkRowSeq = 0;
+
+function bulkRowHtml(rid) {
+  const plcOptions = plcList.map(p =>
+    '<option value="' + p.plcId + '">' + esc(p.plcId) + ' (' + esc(p.ip) + ':' + p.port + ')</option>'
+  ).join('');
+  const equipOptions = ['', 'BCF1','BCF2','BCF3','BCF4','BCF5','BCF6','BCF7','BCF8','BCF9','BCF10','BCF11','BCF12']
+    .map(e => '<option value="' + e + '">' + (e || '-- 미지정 --') + '</option>').join('');
+
+  return '<tr data-rid="' + rid + '">' +
+    '<td style="color:var(--text-s)">' + rid + '</td>' +
+    '<td><input class="inp bf-tagName" type="text" placeholder="OVEN_TEMP_1"></td>' +
+    '<td><input class="inp bf-address" type="text" placeholder="D12000"></td>' +
+    '<td><select class="sel bf-plcId">' + plcOptions + '</select></td>' +
+    '<td><select class="sel bf-equipId">' + equipOptions + '</select></td>' +
+    '<td><input class="inp bf-colName" type="text" placeholder="자동생성"></td>' +
+    '<td><input class="inp bf-trendName" type="text"></td>' +
+    '<td><input class="inp bf-scale" type="text" placeholder="+50 -100 *0.01 /2"></td>' +
+    '<td><select class="sel bf-enabled"><option value="1">ON</option><option value="0">OFF</option></select></td>' +
+    '<td class="bulk-actions">' +
+      '<button class="bulk-row-btn bulk-copy" title="복사 (주소·태그명 +1)" onclick="duplicateBulkRow(this)">⧉</button>' +
+      '<button class="bulk-row-btn bulk-del" title="삭제" onclick="removeBulkRow(this)">✕</button>' +
+    '</td>' +
+  '</tr>';
+}
+
+function openBulkModal() {
+  document.getElementById('bulkTbody').innerHTML = '';
+  document.getElementById('bulkStatus').textContent = '';
+  bulkRowSeq = 0;
+  addBulkRow();
+  document.getElementById('bulkModal').classList.add('show');
+}
+
+function closeBulkModal() {
+  document.getElementById('bulkModal').classList.remove('show');
+}
+
+function addBulkRow() {
+  bulkRowSeq++;
+  document.getElementById('bulkTbody').insertAdjacentHTML('beforeend', bulkRowHtml(bulkRowSeq));
+}
+
+function removeBulkRow(btn) {
+  const tr = btn.closest('tr');
+  if (tr) tr.remove();
+}
+
+/* 문자열 맨 끝의 숫자 덩어리를 찾아 +1 (자릿수 유지, 예: "OVEN_01" → "OVEN_02", "D100" → "D101") */
+function incrementTrailingNumber(str) {
+  const s = String(str || '');
+  const m = s.match(/(\d+)(\D*)$/);
+  if (!m) return s;
+  const numStr = m[1];
+  let incremented = String(parseInt(numStr, 10) + 1);
+  if (incremented.length < numStr.length) incremented = incremented.padStart(numStr.length, '0');
+  return s.slice(0, m.index) + incremented + m[2];
+}
+
+function duplicateBulkRow(btn) {
+  const tr = btn.closest('tr');
+  if (!tr) return;
+  const get = cls => tr.querySelector('.' + cls).value;
+
+  bulkRowSeq++;
+  document.getElementById('bulkTbody').insertAdjacentHTML('beforeend', bulkRowHtml(bulkRowSeq));
+  const newTr = document.querySelector('#bulkTbody tr:last-child');
+  const set = (cls, val) => { const el = newTr.querySelector('.' + cls); if (el) el.value = val; };
+
+  set('bf-tagName', incrementTrailingNumber(get('bf-tagName')));
+  set('bf-address', incrementTrailingNumber(get('bf-address')));
+  set('bf-plcId', get('bf-plcId'));
+  set('bf-equipId', get('bf-equipId'));
+  // 컬럼명은 비워서 새 태그명 기준으로 자동 생성되게 둔다 (그대로 복사하면 원본과 충돌해 _2가 붙어 헷갈림)
+  set('bf-trendName', get('bf-trendName'));
+  set('bf-scale', get('bf-scale'));
+  set('bf-enabled', get('bf-enabled'));
+}
+
+function saveBulkRows() {
+  const rows = document.querySelectorAll('#bulkTbody tr');
+  const tasks = [];
+  rows.forEach(tr => {
+    const tagName = tr.querySelector('.bf-tagName').value.trim();
+    const address = tr.querySelector('.bf-address').value.trim();
+    if (!tagName || !address) return;   // 빈 행은 건너뜀
+    tasks.push({
+      tagName, address,
+      plcId: tr.querySelector('.bf-plcId').value,
+      equipId: tr.querySelector('.bf-equipId').value || null,
+      colName: tr.querySelector('.bf-colName').value.trim() || null,
+      trendName: tr.querySelector('.bf-trendName').value.trim() || null,
+      scale: tr.querySelector('.bf-scale').value.trim() || null,
+      enabled: parseInt(tr.querySelector('.bf-enabled').value)
+    });
+  });
+
+  if (tasks.length === 0) { toast('등록할 행이 없습니다 (태그명·주소 필수)', true); return; }
+
+  let done = 0, failed = 0;
+  document.getElementById('bulkStatus').textContent = '저장 중... (0/' + tasks.length + ')';
+
+  // 한 행씩 순서대로 저장한다 (Promise.all 병렬 아님) — 서버가 컬럼명 자동생성 시 "현재까지 쓰인
+  // 컬럼명 목록"을 조회해서 중복을 피하는데, 동시에 여러 행을 보내면 그 조회가 서로 겹쳐서
+  // 같은 컬럼명이 중복 생성될 수 있기 때문.
+  function next(i) {
+    if (i >= tasks.length) {
+      document.getElementById('bulkStatus').textContent =
+        '완료: ' + (tasks.length - failed) + '/' + tasks.length + (failed ? ' (실패 ' + failed + ')' : '');
+      toast(failed ? (tasks.length - failed) + '개 저장, ' + failed + '개 실패' : tasks.length + '개 태그 저장 완료', failed > 0);
+      loadTags();
+      if (failed === 0) closeBulkModal();
+      return;
+    }
+    jsonFetch(base + '/temp/tag/insert', { method: 'POST', body: JSON.stringify(tasks[i]) })
+      .then(res => {
+        if (res.success === false) failed++;
+        done++;
+        document.getElementById('bulkStatus').textContent = '저장 중... (' + done + '/' + tasks.length + ')';
+        next(i + 1);
+      })
+      .catch(() => { failed++; done++; next(i + 1); });
+  }
+  next(0);
+}
+
 function esc(s) {
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 /* window expose */
-['loadTags','addTag','updateTag','deleteTag','clearForm','loadHistory','filterTagList','toggleUse']
+['loadTags','addTag','updateTag','deleteTag','clearForm','loadHistory','filterTagList','toggleUse',
+ 'openBulkModal','closeBulkModal','addBulkRow','removeBulkRow','duplicateBulkRow','saveBulkRows']
   .forEach(fn => window[fn] = eval(fn));
 
 loadPlcs(); loadTags(); loadHistory();

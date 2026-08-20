@@ -7,8 +7,6 @@
 <head>
     <meta charset="UTF-8">
     <title>ALARM WORKSPACE</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<%=ctx%>/css/monitoring/monitor_nav.css">
 
 <style>
@@ -47,9 +45,9 @@
   --text-s:       #4a6a88;
   --text-dim:     #1a2e45;
 
-  --font-mono:    'Share Tech Mono', monospace;
-  --font-hud:     'Orbitron', sans-serif;
-  --font-ui:      'Noto Sans KR', sans-serif;
+  --font-mono:    '맑은 고딕', 'Malgun Gothic', sans-serif;
+  --font-hud:     '맑은 고딕', 'Malgun Gothic', sans-serif;
+  --font-ui:      '맑은 고딕', 'Malgun Gothic', sans-serif;
   --radius:       5px;
 }
 
@@ -60,7 +58,7 @@ body {
   background: var(--bg);
   color: var(--text-p);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 13px;
   height: 100%;
   display: flex; flex-direction: column;
   background-image:
@@ -518,6 +516,42 @@ table tbody td:first-child { color: var(--text-s); }
 }
 .prompt-box input:focus { border-color: var(--cyan); }
 .prompt-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ══ BULK ADD (LIST ADD) MODAL ══ */
+.modal-box.modal-box-lg {
+  width: min(1400px, 96vw); height: min(820px, 92vh);
+  display: flex; flex-direction: column;
+  animation: modal-in .2s ease;
+}
+.modal-box-lg .modal-body { flex: 1; min-height: 0; overflow: auto; padding: 12px 18px; }
+.modal-box-lg .modal-head-sub { font-size: 10px; color: var(--text-s); letter-spacing: 0; text-transform: none; margin-left: 10px; }
+.modal-box-lg .modal-foot {
+  flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px; border-top: 1px solid var(--cyan-border); background: var(--bg-deep);
+}
+.modal-box-lg .modal-foot .tb-spacer { flex: 1; }
+
+table.bulk-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.bulk-table th {
+  position: sticky; top: 0; z-index: 2;
+  background: #0a0d1a; color: var(--text-s);
+  font-size: 11px; font-weight: 500;
+  padding: 6px 6px; text-align: left; white-space: nowrap;
+  border-bottom: 1px solid rgba(0,240,255,.2);
+}
+table.bulk-table td { padding: 4px 5px; }
+table.bulk-table .inp, table.bulk-table .sel { height: 28px; font-size: 12px; padding: 0 6px; }
+table.bulk-table tr:hover td { background: rgba(0,240,255,.03); }
+.bulk-row-btn {
+  width: 26px; height: 26px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 3px; border: 1px solid; cursor: pointer; background: transparent; font-size: 13px;
+}
+.bulk-copy { color: var(--cyan);  border-color: var(--cyan-border); }
+.bulk-copy:hover { background: var(--cyan-dim); }
+.bulk-del  { color: var(--red);   border-color: var(--red-border); }
+.bulk-del:hover  { background: rgba(255,59,92,.1); }
+.bulk-actions { display: flex; gap: 4px; }
 </style>
 </head>
 <body class="theme-alarm">
@@ -559,6 +593,7 @@ table tbody td:first-child { color: var(--text-s); }
       <div class="tb-section">
         <span class="tb-label purple">ALARM TAG</span>
         <button class="btn btn-green"  onclick="addTag()">＋ ADD</button>
+        <button class="btn btn-purple" onclick="openBulkModal()">☰ LIST ADD</button>
         <button class="btn btn-cyan"   onclick="updateTag()">✎ EDIT</button>
         <button class="btn btn-red"    onclick="deleteTag()">✕ DEL</button>
         <button class="btn btn-purple" onclick="clearForm()">⊘ CLEAR</button>
@@ -705,6 +740,40 @@ table tbody td:first-child { color: var(--text-s); }
   </div>
 </div>
 
+<!-- ══ BULK ADD (LIST ADD) MODAL ══ -->
+<div class="modal-overlay" id="bulkModal">
+  <div class="modal-box modal-box-lg">
+    <div class="modal-head">
+      <div>☰ 태그 일괄 등록 (LIST ADD)<span class="modal-head-sub" id="bulkFolderHint"></span></div>
+      <button class="close-btn" onclick="closeBulkModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <table class="bulk-table">
+        <thead>
+          <tr>
+            <th style="width:36px;">#</th>
+            <th style="min-width:170px;">태그명</th>
+            <th style="min-width:110px;">주소</th>
+            <th style="min-width:150px;">PLC</th>
+            <th style="min-width:90px;">레벨</th>
+            <th style="min-width:200px;">메시지</th>
+            <th style="width:70px;">사용</th>
+            <th style="width:70px;">동작</th>
+          </tr>
+        </thead>
+        <tbody id="bulkTbody"></tbody>
+      </table>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-cyan" onclick="addBulkRow()">＋ 행 추가</button>
+      <span class="tb-spacer"></span>
+      <span class="modal-head-sub" id="bulkStatus"></span>
+      <button class="btn btn-purple" onclick="closeBulkModal()">취소</button>
+      <button class="btn btn-green" onclick="saveBulkRows()">전체 저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- ══ CUSTOM PROMPT ══ -->
 <div class="prompt-overlay" id="promptOverlay">
   <div class="prompt-box">
@@ -723,6 +792,7 @@ table tbody td:first-child { color: var(--text-s); }
 <script>
 const base = '<%=ctx%>';
 let promptResolve = null;
+let plcList = [];
 
 /* ── 시계 ── */
 setInterval(() => {
@@ -954,9 +1024,10 @@ function clearTable() { document.querySelector('#tagTable tbody').innerHTML=''; 
 /* ── PLCs ── */
 function loadPlcs() {
   fetch(base+'/alarm/plc/list').then(r=>r.json()).then(list => {
+    plcList = list || [];
     const sel = document.getElementById('plcSelect');
     sel.innerHTML = '';
-    (list||[]).forEach(p => {
+    plcList.forEach(p => {
       const o = document.createElement('option');
       o.value = p.plcId;
       o.textContent = p.plcId+' ('+p.ip+':'+p.port+')';
@@ -1064,6 +1135,130 @@ document.getElementById('excelFile').addEventListener('change', async (e) => {
   }
   e.target.value = '';
 });
+/* ══ 일괄 등록(LIST ADD) 모달 ══════════════════════════════════ */
+let bulkRowSeq = 0;
+
+function bulkRowHtml(rid) {
+  const plcOptions = plcList.map(p =>
+    '<option value="'+p.plcId+'">'+esc(p.plcId)+' ('+esc(p.ip)+':'+p.port+')</option>'
+  ).join('');
+
+  return '<tr data-rid="'+rid+'">'+
+    '<td style="color:var(--text-s)">'+rid+'</td>'+
+    '<td><input class="inp bf-tagName" type="text" placeholder="예: D12000"></td>'+
+    '<td><input class="inp bf-address" type="text" placeholder="예: D12000"></td>'+
+    '<td><select class="sel bf-plcId">'+plcOptions+'</select></td>'+
+    '<td><select class="sel bf-level"><option value="1">1-INFO</option><option value="2">2-WARN</option><option value="3">3-ERROR</option></select></td>'+
+    '<td><input class="inp bf-alarmMsg" type="text" placeholder="알람 메시지"></td>'+
+    '<td><select class="sel bf-enabled"><option value="1">ON</option><option value="0">OFF</option></select></td>'+
+    '<td class="bulk-actions">'+
+      '<button class="bulk-row-btn bulk-copy" title="복사 (주소·태그명 +1)" onclick="duplicateBulkRow(this)">⧉</button>'+
+      '<button class="bulk-row-btn bulk-del" title="삭제" onclick="removeBulkRow(this)">✕</button>'+
+    '</td>'+
+  '</tr>';
+}
+
+function openBulkModal() {
+  const folderId = parseInt(document.getElementById('folderSelect').value||'0');
+  if (!folderId) { toast('폴더를 먼저 선택하세요', 'err'); return; }
+  const folderName = document.querySelector('#folderList .folder-item.active .folder-name')?.textContent || '';
+  document.getElementById('bulkFolderHint').textContent = '— 대상 폴더: ' + folderName + ' (#' + folderId + ')';
+
+  document.getElementById('bulkTbody').innerHTML = '';
+  document.getElementById('bulkStatus').textContent = '';
+  bulkRowSeq = 0;
+  addBulkRow();
+  document.getElementById('bulkModal').classList.add('show');
+}
+
+function closeBulkModal() {
+  document.getElementById('bulkModal').classList.remove('show');
+}
+
+function addBulkRow() {
+  bulkRowSeq++;
+  document.getElementById('bulkTbody').insertAdjacentHTML('beforeend', bulkRowHtml(bulkRowSeq));
+}
+
+function removeBulkRow(btn) {
+  const tr = btn.closest('tr');
+  if (tr) tr.remove();
+}
+
+/* 문자열 맨 끝의 숫자 덩어리를 찾아 +1 (자릿수 유지, 예: "D100" → "D101") */
+function incrementTrailingNumber(str) {
+  const s = String(str||'');
+  const m = s.match(/(\d+)(\D*)$/);
+  if (!m) return s;
+  const numStr = m[1];
+  let incremented = String(parseInt(numStr, 10) + 1);
+  if (incremented.length < numStr.length) incremented = incremented.padStart(numStr.length, '0');
+  return s.slice(0, m.index) + incremented + m[2];
+}
+
+function duplicateBulkRow(btn) {
+  const tr = btn.closest('tr');
+  if (!tr) return;
+  const get = cls => tr.querySelector('.'+cls).value;
+
+  bulkRowSeq++;
+  document.getElementById('bulkTbody').insertAdjacentHTML('beforeend', bulkRowHtml(bulkRowSeq));
+  const newTr = document.querySelector('#bulkTbody tr:last-child');
+  const set = (cls, val) => { const el = newTr.querySelector('.'+cls); if (el) el.value = val; };
+
+  set('bf-tagName', incrementTrailingNumber(get('bf-tagName')));
+  set('bf-address', incrementTrailingNumber(get('bf-address')));
+  set('bf-plcId', get('bf-plcId'));
+  set('bf-level', get('bf-level'));
+  set('bf-alarmMsg', get('bf-alarmMsg'));
+  set('bf-enabled', get('bf-enabled'));
+}
+
+function saveBulkRows() {
+  const folderId = parseInt(document.getElementById('folderSelect').value||'0');
+  if (!folderId) { toast('폴더를 먼저 선택하세요', 'err'); return; }
+
+  const rows = document.querySelectorAll('#bulkTbody tr');
+  const tasks = [];
+  rows.forEach(tr => {
+    const tagName = tr.querySelector('.bf-tagName').value.trim();
+    const address = tr.querySelector('.bf-address').value.trim();
+    if (!tagName || !address) return;   // 빈 행은 건너뜀
+    tasks.push({
+      folderId, tagName, address,
+      plcId: tr.querySelector('.bf-plcId').value,
+      level: parseInt(tr.querySelector('.bf-level').value),
+      alarmMsg: tr.querySelector('.bf-alarmMsg').value.trim(),
+      enabled: parseInt(tr.querySelector('.bf-enabled').value)
+    });
+  });
+
+  if (tasks.length === 0) { toast('등록할 행이 없습니다 (태그명·주소 필수)', 'err'); return; }
+
+  let done = 0, failed = 0;
+  document.getElementById('bulkStatus').textContent = '저장 중... (0/'+tasks.length+')';
+
+  function next(i) {
+    if (i >= tasks.length) {
+      document.getElementById('bulkStatus').textContent =
+        '완료: '+(tasks.length-failed)+'/'+tasks.length+(failed?' (실패 '+failed+')':'');
+      toast(failed ? (tasks.length-failed)+'개 저장, '+failed+'개 실패' : tasks.length+'개 태그 저장 완료', failed>0?'err':'ok');
+      loadTags();
+      if (failed === 0) closeBulkModal();
+      return;
+    }
+    jsonFetch(base+'/alarm/tag/insert', { method:'POST', body:JSON.stringify(tasks[i]) })
+      .then(res => {
+        if (res.success === false) failed++;
+        done++;
+        document.getElementById('bulkStatus').textContent = '저장 중... ('+done+'/'+tasks.length+')';
+        next(i+1);
+      })
+      .catch(() => { failed++; done++; next(i+1); });
+  }
+  next(0);
+}
+
 /* esc */
 function esc(s) {
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1071,7 +1266,8 @@ function esc(s) {
 
 /* expose */
 ['loadFolders','loadTags','addFolder','deleteFolder','addTag','updateTag','deleteTag',
- 'clearForm','downloadExcel','triggerExcelUpload','openPlcModal','closePlcModal','savePlc','filterFolderList','selectFolder']
+ 'clearForm','downloadExcel','triggerExcelUpload','openPlcModal','closePlcModal','savePlc','filterFolderList','selectFolder',
+ 'openBulkModal','closeBulkModal','addBulkRow','removeBulkRow','duplicateBulkRow','saveBulkRows']
   .forEach(fn => window[fn] = eval(fn));
 
 document.getElementById('folderSelect').addEventListener('change', loadTags);

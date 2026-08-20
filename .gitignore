@@ -20,3 +20,6 @@ sample_pro/.m2home
 .vs/
 .idea/
 Thumbs.db
+
+# Claude Code local settings (per-machine permission allow-list)
+.claude/

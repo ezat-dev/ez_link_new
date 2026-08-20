@@ -8,6 +8,10 @@ public class TempTag {
     private String colName;
     private String trendName;
     private String equipId;
+    // 스냅샷 저장 전 raw 값에 적용할 보정식. 맨 앞 1글자가 연산자(+,-,*,/), 나머지가 숫자.
+    // 예: "+50"(더하기) "-100"(빼기) "*0.01"(곱하기) "/2"(나누기). null/빈 값이면 raw 그대로 저장.
+    // 실제 적용은 C# TempMonitorService.ApplyScaleOne에서 이루어진다.
+    private String scale;
     private int enabled;
     private String createdAt;
     private String updatedAt;
@@ -66,6 +70,14 @@ public class TempTag {
 
     public void setEquipId(String equipId) {
         this.equipId = equipId;
+    }
+
+    public String getScale() {
+        return scale;
+    }
+
+    public void setScale(String scale) {
+        this.scale = scale;
     }
 
     public int getEnabled() {

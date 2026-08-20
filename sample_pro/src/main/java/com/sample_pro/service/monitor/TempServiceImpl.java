@@ -28,6 +28,9 @@ public class TempServiceImpl implements TempService {
         if (tempDao.countTempTagColumn("equip_id") == 0) {
             tempDao.addEquipIdColumn();
         }
+        if (tempDao.countTempTagColumn("scale") == 0) {
+            tempDao.addScaleColumn();
+        }
         tempDao.ensureTempHistoryTable();
         tempDao.ensureTempSnapshotTable();
 
@@ -45,10 +48,11 @@ public class TempServiceImpl implements TempService {
     public void insertTempTag(TempTag tag) {
         ensureTables();
         if (tag.getEnabled() == 0) tag.setEnabled(1);
-        String colName = buildUniqueColName(tag.getTagName(), null);
+        // 사용자가 컬럼명을 직접 입력했으면 그걸 기반으로, 안 넣었으면 태그명에서 자동 파생
+        String colName = resolveColName(tag.getColName(), tag.getTagName(), null);
         tag.setColName(colName);
         tempDao.insertTempTag(tag);
-        
+
         // temp_snapshot 테이블에 컬럼 추가
         try {
             tempDao.addTempSnapshotColumn(colName);
@@ -66,17 +70,57 @@ public class TempServiceImpl implements TempService {
             return;
         }
 
+        String desiredCol = (tag.getColName() != null && !tag.getColName().trim().isEmpty())
+                ? tag.getColName().trim() : null;
+        boolean tagNameChanged = tag.getTagName() != null && !tag.getTagName().equals(current.getTagName());
+        boolean colNameChanged = desiredCol != null && !desiredCol.equals(current.getColName());
+
         String newCol = current.getColName();
-        if (tag.getTagName() != null && !tag.getTagName().equals(current.getTagName())) {
-            newCol = buildUniqueColName(tag.getTagName(), current.getColName());
+        if (colNameChanged) {
+            // 사용자가 컬럼명을 직접 바꾼 경우 — 그 값을 기준으로 유일성만 보장
+            newCol = resolveColName(desiredCol, tag.getTagName(), current.getColName());
+            renameSnapshotColumnIfExists(current.getColName(), newCol);
+        } else if (tagNameChanged) {
+            // 컬럼명은 그대로 두고 태그명만 바뀐 경우 — 기존처럼 태그명 기반 자동 파생
+            newCol = resolveColName(null, tag.getTagName(), current.getColName());
             renameSnapshotColumnIfExists(current.getColName(), newCol);
         }
         if (newCol == null || newCol.trim().isEmpty()) {
-            newCol = buildUniqueColName(tag.getTagName(), current.getColName());
+            newCol = resolveColName(null, tag.getTagName(), current.getColName());
         }
 
         tag.setColName(newCol);
         tempDao.updateTempTag(tag);
+    }
+
+    // desiredColName이 있으면 그것을(가벼운 정제만) 기준으로, 없으면 tagName에서 자동 파생해서
+    // tb_temp_tag.col_name/tb_temp_snapshot 컬럼명으로 쓸 유일한 이름을 만든다.
+    private String resolveColName(String desiredColName, String tagNameForFallback, String currentColToExclude) {
+        String base = (desiredColName != null && !desiredColName.trim().isEmpty())
+                ? sanitizeManualColName(desiredColName.trim())
+                : toSafeColumnBase(tagNameForFallback);
+
+        Set<String> used = new HashSet<>(tempDao.selectTempColNames());
+        if (currentColToExclude != null) used.remove(currentColToExclude);
+
+        String name = base;
+        int idx = 2;
+        while (used.contains(name)) {
+            name = base + "_" + idx;
+            idx++;
+        }
+        return name;
+    }
+
+    // 사용자가 직접 입력한 컬럼명은 태그명 자동 파생(toSafeColumnBase)과 달리 대소문자/형태를 그대로
+    // 존중한다 — SQL 컬럼 식별자로 쓸 수 없는 문자만 제거하고 나머지는 입력한 그대로 둔다.
+    private String sanitizeManualColName(String input) {
+        String s = input.replaceAll("[가-힣]+", "");        // 한글 제거 (컬럼 식별자에 못 씀)
+        s = s.replaceAll("[^A-Za-z0-9_]+", "_");             // 허용 문자(영문/숫자/_) 외엔 _로 치환
+        s = s.replaceAll("^_+|_+$", "");
+        if (s.isEmpty()) s = "col";
+        if (!Character.isLetter(s.charAt(0)) && s.charAt(0) != '_') s = "c_" + s;
+        return s;
     }
 
     @Override

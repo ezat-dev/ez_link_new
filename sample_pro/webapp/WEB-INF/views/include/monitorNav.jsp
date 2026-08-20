@@ -7,6 +7,9 @@
   <a class="monitor-nav__item" data-path="<%=request.getContextPath()%>/temp/manage" href="<%=request.getContextPath()%>/temp/manage">TEMP MANAGE</a>
   <a class="monitor-nav__item" data-path="<%=request.getContextPath()%>/temp/monitor" href="<%=request.getContextPath()%>/temp/monitor">TEMP MONITOR</a>
   <a class="monitor-nav__item" data-path="<%=request.getContextPath()%>/alarm/temp" href="<%=request.getContextPath()%>/alarm/temp">ALARM TEMP</a>
+
+  <a class="monitor-nav__item" data-path="<%=request.getContextPath()%>/tag/TagWorkPage" href="<%=request.getContextPath()%>/tag/TagWorkPage">TAG MANAGE</a>
+  <a class="monitor-nav__item" data-path="<%=request.getContextPath()%>/tag/TagMonitorPage" href="<%=request.getContextPath()%>/tag/TagMonitorPage">TAG MONITOR</a>
   <a class="monitor-nav__item" data-path="<%=request.getContextPath()%>/manual" href="<%=request.getContextPath()%>/manual">MANUAL</a>
   <a class="monitor-nav__item" data-path="<%=request.getContextPath()%>/expage" href="<%=request.getContextPath()%>/expage">EXPAGE</a>
 </div>

@@ -96,34 +96,73 @@ public partial class PlcService
     //  미쓰비시 Q시리즈 — 워드 읽기 (MC Protocol 3E Binary, 서브커맨드 0x0000)
     private async Task<ushort[]> MitsubishiReadWordsAsync(int startD, int count, byte deviceCode = 0xA8)
     {
-        return await MitsubishiRequestAsync(async ns =>
+        return await MitsubishiRequestAsync(ns => ReadWordsOverConnectionAsync(ns, startD, count, deviceCode));
+    }
+
+    //  이미 열려 있는 연결(ns) 위에서 워드 읽기 1회 수행. MitsubishiReadWordsAsync(단발)와
+    //  MitsubishiReadWordsBatchAsync(여러 구간을 한 연결에서 순서대로 처리) 양쪽에서 공용으로 쓴다.
+    private static async Task<ushort[]> ReadWordsOverConnectionAsync(NetworkStream ns, int startD, int count, byte deviceCode)
+    {
+        byte[] packet = BuildMcReadPacket(startD, count, deviceCode);
+        await ns.WriteAsync(packet);
+
+        // 응답 헤더 11바이트 고정 (서브헤더 2 + 네트워크번호 등 7 + 종료코드 2)
+        byte[] respHdr = new byte[11];
+        await ReadFullAsync(ns, respHdr);
+
+        ushort endCode = BitConverter.ToUInt16(respHdr, 9);   // 9~10 오프셋 = 종료 코드 (0이면 정상)
+        ushort dataLen = BitConverter.ToUInt16(respHdr, 7);   // 7~8  오프셋 = 이후 데이터 길이(종료코드 2바이트 포함)
+        int bodyLen = dataLen - 2;                            // 종료코드 2바이트를 뺀 실제 값 데이터 길이
+
+        if (endCode != 0)
+            throw new Exception($"미쓰비시 READ 에러코드: 0x{endCode:X4}");
+
+        if (bodyLen <= 0)
+            return new ushort[0];
+
+        byte[] data = new byte[bodyLen];
+        await ReadFullAsync(ns, data);
+
+        var result = new List<ushort>();
+        for (int i = 0; i + 1 < data.Length && result.Count < count; i += 2)
+            result.Add(BitConverter.ToUInt16(data, i));
+
+        return result.ToArray();
+    }
+
+    //  여러 (start,count) 구간을 "TCP 연결 1개"로 순서대로 읽어 하나의 값 맵(주소→값)으로 합친다.
+    //  AlarmMonitorService/TempMonitorService가 한 폴링 주기에서 같은 PLC를 여러 청크로 나눠 읽을 때,
+    //  청크마다 새 연결을 맺으면(기존 방식) FX5UC처럼 내장 이더넷 포트의 동시 접속 슬롯이 적은 PLC에서
+    //  연결이 자주 끊기는 문제가 있었다 — 이 메서드로 청크 수만큼의 연결을 1개로 줄인다.
+    //  구간 하나가 실패해도(예외) 나머지 구간은 계속 진행한다(기존 per-chunk try/catch와 동일한 내성).
+    private async Task<Dictionary<int, int>> MitsubishiReadWordsBatchAsync(
+        List<(int Start, int Count)> ranges, byte deviceCode, bool isBitDevice,
+        Action<int, int, Exception>? onRangeError = null)
+    {
+        var result = new Dictionary<int, int>();
+
+        await MitsubishiRequestAsync<bool>(async ns =>
         {
-            byte[] packet = BuildMcReadPacket(startD, count, deviceCode);
-            await ns.WriteAsync(packet);
-
-            // 응답 헤더 11바이트 고정 (서브헤더 2 + 네트워크번호 등 7 + 종료코드 2)
-            byte[] respHdr = new byte[11];
-            await ReadFullAsync(ns, respHdr);
-
-            ushort endCode = BitConverter.ToUInt16(respHdr, 9);   // 9~10 오프셋 = 종료 코드 (0이면 정상)
-            ushort dataLen = BitConverter.ToUInt16(respHdr, 7);   // 7~8  오프셋 = 이후 데이터 길이(종료코드 2바이트 포함)
-            int bodyLen = dataLen - 2;                            // 종료코드 2바이트를 뺀 실제 값 데이터 길이
-
-            if (endCode != 0)
-                throw new Exception($"미쓰비시 READ 에러코드: 0x{endCode:X4}");
-
-            if (bodyLen <= 0)
-                return new ushort[0];
-
-            byte[] data = new byte[bodyLen];
-            await ReadFullAsync(ns, data);
-
-            var result = new List<ushort>();
-            for (int i = 0; i + 1 < data.Length && result.Count < count; i += 2)
-                result.Add(BitConverter.ToUInt16(data, i));
-
-            return result.ToArray();
+            foreach (var (start, count) in ranges)
+            {
+                try
+                {
+                    ushort[] values = isBitDevice
+                        ? await ReadBitsOverConnectionAsync(ns, start, count, deviceCode)
+                        : await ReadWordsOverConnectionAsync(ns, start, count, deviceCode);
+                    for (int i = 0; i < values.Length; i++)
+                        result[start + i] = values[i];
+                }
+                catch (Exception ex)
+                {
+                    onRangeError?.Invoke(start, count, ex);
+                    throw;   // 연결 자체가 끊긴 경우(IOException) 이후 구간도 이 연결로는 못 읽으므로 상위(MitsubishiRequestAsync)의 재연결/로그 처리로 넘긴다
+                }
+            }
+            return true;
         });
+
+        return result;
     }
 
     //  미쓰비시 Q시리즈 — 워드 쓰기 (MC Protocol 3E Binary)
@@ -180,42 +219,45 @@ public partial class PlcService
     //  반환값: ushort[] 각 요소가 0(OFF) 또는 1(ON) → treatNonZeroAsOn 로직과 호환
     private async Task<ushort[]> MitsubishiReadBitsAsWordsAsync(int start, int count, byte deviceCode)
     {
-        return await MitsubishiRequestAsync(async ns =>
+        return await MitsubishiRequestAsync(ns => ReadBitsOverConnectionAsync(ns, start, count, deviceCode));
+    }
+
+    //  이미 열려 있는 연결(ns) 위에서 비트 읽기 1회 수행 — ReadWordsOverConnectionAsync의 비트 버전.
+    private static async Task<ushort[]> ReadBitsOverConnectionAsync(NetworkStream ns, int start, int count, byte deviceCode)
+    {
+        byte[] packet = BuildMcBitReadPacket(start, count, deviceCode);
+        await ns.WriteAsync(packet);
+
+        byte[] respHdr = new byte[11];
+        await ReadFullAsync(ns, respHdr);
+
+        ushort endCode = BitConverter.ToUInt16(respHdr, 9);
+        ushort dataLen = BitConverter.ToUInt16(respHdr, 7);
+        int bodyLen = dataLen - 2;
+
+        if (endCode != 0)
+            throw new Exception($"미쓰비시 BIT READ 에러코드: 0x{endCode:X4}");
+
+        if (bodyLen <= 0)
+            return new ushort[count];
+
+        byte[] data = new byte[bodyLen];
+        await ReadFullAsync(ns, data);
+
+        // MC Protocol 비트 응답: 2비트가 1바이트에 니블(nibble) 단위로 패킹
+        //   상위 nibble = 짝수 인덱스 (0, 2, 4 …) ← 첫 번째 포인트
+        //   하위 nibble = 홀수 인덱스 (1, 3, 5 …) ← 두 번째 포인트
+        var result = new ushort[count];
+        for (int i = 0; i < count; i++)
         {
-            byte[] packet = BuildMcBitReadPacket(start, count, deviceCode);
-            await ns.WriteAsync(packet);
-
-            byte[] respHdr = new byte[11];
-            await ReadFullAsync(ns, respHdr);
-
-            ushort endCode = BitConverter.ToUInt16(respHdr, 9);
-            ushort dataLen = BitConverter.ToUInt16(respHdr, 7);
-            int bodyLen = dataLen - 2;
-
-            if (endCode != 0)
-                throw new Exception($"미쓰비시 BIT READ 에러코드: 0x{endCode:X4}");
-
-            if (bodyLen <= 0)
-                return new ushort[count];
-
-            byte[] data = new byte[bodyLen];
-            await ReadFullAsync(ns, data);
-
-            // MC Protocol 비트 응답: 2비트가 1바이트에 니블(nibble) 단위로 패킹
-            //   상위 nibble = 짝수 인덱스 (0, 2, 4 …) ← 첫 번째 포인트
-            //   하위 nibble = 홀수 인덱스 (1, 3, 5 …) ← 두 번째 포인트
-            var result = new ushort[count];
-            for (int i = 0; i < count; i++)
-            {
-                int byteIdx = i / 2;
-                if (byteIdx >= data.Length) break;
-                int nibble = (i % 2 == 0)
-                    ? ((data[byteIdx] >> 4) & 0x0F)
-                    : (data[byteIdx] & 0x0F);
-                result[i] = (ushort)(nibble != 0 ? 1 : 0);
-            }
-            return result;
-        });
+            int byteIdx = i / 2;
+            if (byteIdx >= data.Length) break;
+            int nibble = (i % 2 == 0)
+                ? ((data[byteIdx] >> 4) & 0x0F)
+                : (data[byteIdx] & 0x0F);
+            result[i] = (ushort)(nibble != 0 ? 1 : 0);
+        }
+        return result;
     }
 
     //  X/Y 디바이스는 PLC 화면/사용자 입력상 8진수 번지(8,9 없음, 예: X7 다음이 X10)를 쓰지만,

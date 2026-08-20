@@ -36,10 +36,15 @@
 //   싱글톤이어야 앱 전체에서 인스턴스가 1개만 존재해서, 같은 PLC에 대해 TCP 연결이 여러 개
 //   중복 생성되는 것을 막고 DB 커넥션 문자열도 하나로 공유한다.
 //
-// [백그라운드 서비스 — 현재 비활성화]
-//   AlarmMonitorService는 코드는 남아있지만 AddHostedService 등록이 주석 처리되어 있어
-//   지금은 동작하지 않는다. 켜면 별도 스레드에서 주기적으로 PLC를 폴링해 DB(tb_alarm_history)에
-//   자동으로 기록하는 역할을 한다. (자세한 내용은 Services/AlarmMonitorService.cs 파일 상단 참고)
+// [백그라운드 서비스]
+//   LiveTagMonitorService / TempMonitorService 모두 활성화되어 있다. 서버 기동과 동시에 별도
+//   스레드에서 주기적으로 PLC를 폴링한다.
+//     - LiveTagMonitorService: 알람(tb_alarm_tag)과 폴더태그(folders_tags)를 하나의 폴링
+//       배치로 합쳐서 읽는다(같은 PLC를 두 시스템이 따로 왕복하지 않도록). 알람은 전환시에만
+//       DB(tb_alarm_history)에 기록하고, 폴더태그는 DB에 쓰지 않고 메모리에만 최신값을 들고
+//       있다가 /api/foldertag/values 요청이 오면 그 자리에서 즉시 응답한다.
+//     - TempMonitorService: 30초마다 전체 스냅샷 한 행을 통째로 DB(tb_temp_snapshot)에 적재.
+//   (자세한 내용은 각 Services/*.cs 파일 상단 참고)
 // ============================================================================
 
 using System.Collections.Concurrent;
@@ -59,9 +64,13 @@ builder.Services.AddSingleton<PlcRegistry>();     // 기본(default) PLC 1대의
 builder.Services.AddSingleton<PlcRepository>();   // MariaDB(ez_scada.tb_plc) CRUD 담당
 builder.Services.AddSingleton<PlcServiceCache>(); // ip:port 별 PlcService(TCP 연결) 재사용 캐시
 
-// BackgroundService 비활성화 (DB 연결 없을 때)
-// 활성화하면 앱 시작과 동시에 별도 스레드가 돌면서 PLC를 주기적으로 읽어 DB에 씀
-//builder.Services.AddHostedService<AlarmMonitorService>();
+// BackgroundService 등록 — 앱 시작과 동시에 별도 스레드가 돌면서 PLC를 주기적으로 읽음
+// LiveTagMonitorService는 AddSingleton으로도 등록한다 — 아래 /api/foldertag/values 핸들러가
+// 이 "같은" 인스턴스를 DI로 주입받아 FolderTagValues(메모리 캐시)를 직접 읽어야 하기 때문.
+// AddHostedService(sp => ...)로 넘겨줘야 호스트가 새 인스턴스를 또 만들지 않고 그 싱글톤을 그대로 구동한다.
+builder.Services.AddSingleton<LiveTagMonitorService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<LiveTagMonitorService>());
+builder.Services.AddHostedService<TempMonitorService>();
 
 var app = builder.Build();
 app.UseCors();
@@ -421,6 +430,21 @@ app.MapGet("/api/plc/writeBit/{id}", async (string id, int address, string value
         return Results.Ok(new { success = true, address, value = boolValue, device = device ?? "M" });
     }
     catch (Exception ex) { return Results.Ok(new { success = false, error = ex.Message }); }
+});
+
+// GET /api/foldertag/values
+//   folders_tags(폴더 태그)의 최신값을 즉시 반환한다. PLC 통신 없이 응답 — 값은
+//   LiveTagMonitorService가 백그라운드에서 이미 폴링해 메모리(FolderTagValues)에 들고 있는
+//   것을 그대로 꺼내주는 것뿐이다. tagId(=folders_tags.id) → raw 값(int, 통신 실패 시 null)
+//   맵으로 응답하고, BIT/WORD 해석(0이 아니면 ON 등)은 호출하는 쪽(Java/JSP)이 담당한다.
+app.MapGet("/api/foldertag/values", (LiveTagMonitorService monitor) =>
+{
+    return Results.Ok(new
+    {
+        success = true,
+        lastPollAt = monitor.LastPollAt,
+        values = monitor.FolderTagValues
+    });
 });
 
 // ============================================================================

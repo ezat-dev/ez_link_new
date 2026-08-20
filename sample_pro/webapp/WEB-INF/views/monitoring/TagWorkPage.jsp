@@ -9,7 +9,7 @@
 html, body { height: 100%; overflow: hidden; }
 body {
     background: #07090F; color: #A8D8F0;
-    font-family: 'Consolas', monospace;
+    font-family: '맑은 고딕', 'Malgun Gothic', sans-serif;
     padding: 20px 24px;
     display: flex; flex-direction: column; gap: 12px;
 }
@@ -33,16 +33,16 @@ body {
 
 /* ── D주소 입력 (툴바) ── */
 .d-prefix { font-size: 13px; font-weight: bold; color: #00F0FF; background: #060A18; border: 1px solid #00F0FF44; border-right: none; height: 34px; padding: 0 8px; display: flex; align-items: center; }
-.d-inp { width: 86px; height: 34px; background: #060A18; border: 1px solid #1A3A5C; color: #00F0FF; font-family: 'Consolas', monospace; font-size: 13px; font-weight: bold; padding: 0 8px; outline: none; }
+.d-inp { width: 86px; height: 34px; background: #060A18; border: 1px solid #1A3A5C; color: #00F0FF; font-family: '맑은 고딕', 'Malgun Gothic', sans-serif; font-size: 13px; font-weight: bold; padding: 0 8px; outline: none; }
 .d-inp:focus { border-color: #00F0FF; }
 .d-range-sep { font-size: 12px; color: #2A4A6A; padding: 0 4px; }
 
 /* ── 폴더 선택 ── */
-.folder-select { width: 180px; height: 34px; background: #0D1128; border: 1px solid #00F0FF55; color: #00F0FF; font-family: 'Consolas', monospace; font-size: 12px; padding: 0 10px; cursor: pointer; outline: none; }
+.folder-select { width: 180px; height: 34px; background: #0D1128; border: 1px solid #00F0FF55; color: #00F0FF; font-family: '맑은 고딕', 'Malgun Gothic', sans-serif; font-size: 12px; padding: 0 10px; cursor: pointer; outline: none; }
 .folder-select option { background: #0A0E20; }
 
 /* ══ 버튼 ══ */
-.btn { height: 34px; padding: 0 14px; background: transparent; font-family: 'Consolas', monospace; font-size: 11px; font-weight: bold; cursor: pointer; border-radius: 0; transition: all .15s; white-space: nowrap; letter-spacing: .5px; }
+.btn { height: 34px; padding: 0 14px; background: transparent; font-family: '맑은 고딕', 'Malgun Gothic', sans-serif; font-size: 11px; font-weight: bold; cursor: pointer; border-radius: 0; transition: all .15s; white-space: nowrap; letter-spacing: .5px; }
 .btn:disabled { opacity: .3; cursor: default; }
 .btn-cyan   { border: 1px solid #00F0FF; color: #00F0FF; }
 .btn-cyan:not(:disabled):hover   { background: #00F0FF; color: #07090F; box-shadow: 0 0 10px #00F0FF88; }
@@ -58,9 +58,9 @@ body {
 .sel-bar.show { display: flex; }
 .sel-cnt  { color: #FFD060; font-weight: bold; }
 .sel-hint { color: #2A4A6A; font-size: 10px; }
-.sel-plc  { height: 28px; background: #060A18; border: 1px solid #FFD06055; color: #FFD060; font-family: 'Consolas', monospace; font-size: 11px; padding: 0 8px; outline: none; cursor: pointer; }
+.sel-plc  { height: 28px; background: #060A18; border: 1px solid #FFD06055; color: #FFD060; font-family: '맑은 고딕', 'Malgun Gothic', sans-serif; font-size: 11px; padding: 0 8px; outline: none; cursor: pointer; }
 .sel-plc option { background: #0A0E20; }
-.btn-sm { height: 28px; padding: 0 12px; background: transparent; font-family: 'Consolas', monospace; font-size: 10px; font-weight: bold; cursor: pointer; border-radius: 0; transition: all .15s; white-space: nowrap; }
+.btn-sm { height: 28px; padding: 0 12px; background: transparent; font-family: '맑은 고딕', 'Malgun Gothic', sans-serif; font-size: 10px; font-weight: bold; cursor: pointer; border-radius: 0; transition: all .15s; white-space: nowrap; }
 .btn-sm-yellow { border: 1px solid #FFD060; color: #FFD060; }
 .btn-sm-yellow:hover { background: #FFD060; color: #07090F; }
 .btn-sm-red    { border: 1px solid #FF4466; color: #FF4466; }
@@ -90,10 +90,10 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
 .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 999; align-items: center; justify-content: center; }
 .modal-overlay.show { display: flex; }
 .modal-box { background: #0D1128; border: 1px solid #2A4A6A; padding: 22px 26px; box-shadow: 0 0 40px #00F0FF22; }
-.modal-box h3 { font-size: 13px; color: #FFD060; font-family: 'Consolas', monospace; padding-bottom: 12px; border-bottom: 1px solid #1A3A5C; margin-bottom: 14px; }
+.modal-box h3 { font-size: 13px; color: #FFD060; font-family: '맑은 고딕', 'Malgun Gothic', sans-serif; padding-bottom: 12px; border-bottom: 1px solid #1A3A5C; margin-bottom: 14px; }
 .modal-field { margin-bottom: 12px; }
 .modal-field label { display: block; font-size: 10px; color: #5A7FA0; margin-bottom: 5px; letter-spacing: .5px; }
-.modal-inp, .modal-sel { width: 100%; height: 34px; background: #060A18; border: 1px solid #1A3A5C; color: #00F0FF; font-family: 'Consolas', monospace; font-size: 13px; padding: 0 10px; outline: none; transition: border-color .15s; }
+.modal-inp, .modal-sel { width: 100%; height: 34px; background: #060A18; border: 1px solid #1A3A5C; color: #00F0FF; font-family: '맑은 고딕', 'Malgun Gothic', sans-serif; font-size: 13px; padding: 0 10px; outline: none; transition: border-color .15s; }
 .modal-inp:focus, .modal-sel:focus { border-color: #00F0FF; }
 .modal-sel { cursor: pointer; }
 .modal-sel option { background: #0A0E20; }
@@ -103,7 +103,7 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
 /* D주소 입력 그룹 (모달) */
 .d-grp { display: flex; height: 34px; }
 .d-grp .dp { background: #0A1020; border: 1px solid #1A3A5C; border-right: none; color: #00F0FF; font-weight: bold; font-size: 14px; padding: 0 10px; display: flex; align-items: center; flex-shrink: 0; }
-.d-grp input { flex: 1; background: #060A18; border: 1px solid #1A3A5C; color: #00F0FF; font-family: 'Consolas', monospace; font-size: 13px; padding: 0 10px; outline: none; width: 0; }
+.d-grp input { flex: 1; background: #060A18; border: 1px solid #1A3A5C; color: #00F0FF; font-family: '맑은 고딕', 'Malgun Gothic', sans-serif; font-size: 13px; padding: 0 10px; outline: none; width: 0; }
 .d-grp input:focus { border-color: #00F0FF; }
 
 /* 범위 모달 */
@@ -114,7 +114,7 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
 .range-preview span { color: #FFD060; }
 
 /* ══ 토스트 ══ */
-.toast { position: fixed; bottom: 24px; right: 24px; padding: 10px 18px; font-size: 12px; font-family: 'Consolas', monospace; border-radius: 2px; z-index: 9999; opacity: 0; transition: opacity .3s; }
+.toast { position: fixed; bottom: 24px; right: 24px; padding: 10px 18px; font-size: 12px; font-family: '맑은 고딕', 'Malgun Gothic', sans-serif; border-radius: 2px; z-index: 9999; opacity: 0; transition: opacity .3s; }
 .toast.show { opacity: 1; }
 .toast.ok  { background: #071A10; border: 1px solid #00FF88; color: #00FF88; }
 .toast.err { background: #1A0709; border: 1px solid #FF4466; color: #FF4466; }
@@ -163,7 +163,7 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
   color: #00F0FF;
   padding: 0 10px;
   outline: none;
-  font-family: 'Consolas', monospace;
+  font-family: '맑은 고딕', 'Malgun Gothic', sans-serif;
   font-size: 12px;
 }
 .left-search:focus{ border-color:#00F0FF; }
@@ -281,10 +281,13 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
 
       <div class="tb-section">
         <span class="tb-label yellow">AUTO  GEN</span>
-        <div class="d-prefix">D</div>
+        <select class="d-prefix" id="genDevice" style="cursor:pointer;">
+          <option value="D">D</option><option value="M">M</option><option value="L">L</option>
+          <option value="X">X</option><option value="Y">Y</option><option value="B">B</option>
+          <option value="W">W</option><option value="R">R</option>
+        </select>
         <input class="d-inp" id="genFrom" type="number" min="0" max="65535" placeholder="시작">
         <span class="d-range-sep">~</span>
-        <div class="d-prefix">D</div>
         <input class="d-inp" id="genTo"   type="number" min="0" max="65535" placeholder="끝">
         <button class="btn btn-yellow" onclick="openRangeModal()">⚡ 생성</button>
       </div>
@@ -299,10 +302,7 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
       <span class="sel-hint">Shift+클릭 범위선택</span>
       <span style="flex:1"></span>
       <span style="font-size:10px;color:#5A7FA0;margin-right:4px">PLC 일괄 변경</span>
-      <select class="sel-plc" id="selPlcSel">
-        <option value="LS">LS  (XGT)</option>
-        <option value="MITSUBISHI">Mitsubishi  (Q)</option>
-      </select>
+      <select class="sel-plc" id="selPlcSel"></select>
       <button class="btn-sm btn-sm-yellow" onclick="bulkChangePlc()">적용</button>
       <button class="btn-sm btn-sm-red"    onclick="clearSelection()">선택 해제</button>
     </div>
@@ -320,8 +320,8 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
             <th style="width:200px">NAME</th>
             <th style="width:140px">ADDRESS</th>
             <th style="width:100px">TYPE</th>
-            <th style="width:120px">PLC</th>
-            <th>TIMESTAMP</th>
+            <th style="width:150px">PLC</th>
+            <th style="width:90px">ENABLED</th>
           </tr>
           </thead>
           <tbody id="tagBody">
@@ -364,11 +364,8 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
             <input class="modal-inp" id="tagName" type="text" placeholder="예: 컨베이어_속도">
         </div>
         <div class="modal-field">
-            <label>주소  (D 고정)</label>
-            <div class="d-grp">
-                <span class="dp">D</span>
-                <input id="tagAddress" type="number" min="0" max="65535" placeholder="예: 10000">
-            </div>
+            <label>주소  (디바이스영역+주소, 예: D100, M200)</label>
+            <input class="modal-inp" id="tagAddress" type="text" placeholder="예: D10000, M100">
         </div>
         <div style="display:flex;gap:10px;">
             <div class="modal-field" style="flex:1">
@@ -376,16 +373,17 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
                 <select class="modal-sel" id="tagType">
                     <option value="WORD">WORD</option>
                     <option value="BIT">BIT</option>
-                    <option value="DWORD">DWORD</option>
-                    <option value="REAL">REAL</option>
-                    <option value="STRING">STRING</option>
                 </select>
             </div>
             <div class="modal-field" style="flex:1">
-                <label>PLC 종류 *</label>
-                <select class="modal-sel" id="tagPlcType">
-                    <option value="LS">LS  (XGT / FEnet)</option>
-                    <option value="MITSUBISHI">Mitsubishi  (Q시리즈)</option>
+                <label>PLC *</label>
+                <select class="modal-sel" id="tagPlcId"></select>
+            </div>
+            <div class="modal-field" style="flex:1">
+                <label>사용</label>
+                <select class="modal-sel" id="tagEnabled">
+                    <option value="1">ON</option>
+                    <option value="0">OFF</option>
                 </select>
             </div>
         </div>
@@ -403,15 +401,18 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
         <h3>⚡ AUTO  GEN  —  D주소 범위 태그 자동 생성</h3>
 
         <div class="modal-field">
-            <label>D주소 범위 *</label>
+            <label>디바이스 / 주소 범위 *</label>
             <div class="range-row">
+                <select class="modal-sel" id="rDevice" style="max-width:70px;">
+                    <option value="D">D</option><option value="M">M</option><option value="L">L</option>
+                    <option value="X">X</option><option value="Y">Y</option><option value="B">B</option>
+                    <option value="W">W</option><option value="R">R</option>
+                </select>
                 <div class="d-grp">
-                    <span class="dp">D</span>
                     <input id="rFrom" type="number" min="0" max="65535" placeholder="시작" oninput="updateRangePreview()">
                 </div>
                 <span class="range-tilde">~</span>
                 <div class="d-grp">
-                    <span class="dp">D</span>
                     <input id="rTo" type="number" min="0" max="65535" placeholder="끝" oninput="updateRangePreview()">
                 </div>
             </div>
@@ -419,7 +420,7 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
         </div>
 
         <div class="modal-field">
-            <label>태그 이름 접두사  (비우면 D주소가 이름 — D10000, D10001 ...)</label>
+            <label>태그 이름 접두사  (비우면 주소가 이름 — D10000, D10001 ...)</label>
             <input class="modal-inp" id="rPrefix" type="text" placeholder="예: TAG_  →  TAG_10000, TAG_10001 ...">
         </div>
 
@@ -429,17 +430,11 @@ tbody td { padding: 10px 14px; vertical-align: middle; }
                 <select class="modal-sel" id="rType">
                     <option value="WORD">WORD</option>
                     <option value="BIT">BIT</option>
-                    <option value="DWORD">DWORD</option>
-                    <option value="REAL">REAL</option>
-                    <option value="STRING">STRING</option>
                 </select>
             </div>
             <div class="modal-field" style="flex:1">
-                <label>PLC 종류</label>
-                <select class="modal-sel" id="rPlcType">
-                    <option value="LS">LS  (XGT / FEnet)</option>
-                    <option value="MITSUBISHI">Mitsubishi  (Q시리즈)</option>
-                </select>
+                <label>PLC</label>
+                <select class="modal-sel" id="rPlcId"></select>
             </div>
         </div>
 
@@ -462,9 +457,28 @@ var tagRows        = [];   // 현재 로드된 태그 배열
 var selectedIds    = {};   // { id: true }
 var lastClickIdx   = -1;   // Shift 범위 기준
 var tagMode        = 'add';
+var plcList        = [];   // tb_plc 목록 (PLC select 채우기용)
 
 // ══ 초기화 ═══════════════════════════════════════════════
-window.onload = function() { loadFolders(); };
+window.onload = function() { loadFolders(); loadPlcs(); };
+
+// tb_plc 목록 조회 — TAG 모듈 전용 엔드포인트를 새로 안 만들고 AlarmController의 기존
+// /alarm/plc/list(단순 SELECT * FROM tb_plc)를 그대로 재사용한다.
+function loadPlcs() {
+    fetch(ROOT + '/alarm/plc/list')
+    .then(function(r){ return r.json(); })
+    .then(function(list) {
+        plcList = list || [];
+        var optHtml = plcList.map(function(p){
+            return '<option value="' + p.plcId + '">' + p.plcId + ' (' + p.ip + ':' + p.port + ')</option>';
+        }).join('');
+        ['tagPlcId', 'rPlcId', 'selPlcSel'].forEach(function(id){
+            var el = document.getElementById(id);
+            if (el) el.innerHTML = optHtml;
+        });
+    })
+    .catch(function(e) { showToast('PLC 목록 로드 오류: ' + e.message, 'err'); });
+}
 
 // ══ 폴더 ═════════════════════════════════════════════════
 function loadFolders() {
@@ -552,10 +566,8 @@ function renderTable() {
     tagRows.forEach(function(t, idx) {
         var chk  = !!selectedIds[t.id];
         var plcBadge = t.plcType === 'MITSUBISHI'
-            ? '<span class="plc-mit">Mitsubishi</span>'
-            : '<span class="plc-ls">LS</span>';
-        // D prefix 표시
-        var addrDisp = t.address ? 'D' + t.address : '';
+            ? '<span class="plc-mit">' + esc(t.plcId||'') + '</span>'
+            : '<span class="plc-ls">' + esc(t.plcId||'') + '</span>';
         html += '<tr class="' + (chk?'selected':'') + '" data-id="' + t.id + '" data-idx="' + idx + '"'
              + ' onclick="onRowClick(event,this,' + idx + ',' + t.id + ')">'
              + '<td onclick="event.stopPropagation()">'
@@ -564,10 +576,14 @@ function renderTable() {
              +   ' style="cursor:pointer;accent-color:#00F0FF">'
              + '</td>'
              + '<td class="col-name">' + esc(t.name||'')    + '</td>'
-             + '<td class="col-addr">' + esc(addrDisp)       + '</td>'
+             + '<td class="col-addr">' + esc(t.address||'') + '</td>'
              + '<td class="col-type">' + esc(t.type||'')     + '</td>'
              + '<td>' + plcBadge + '</td>'
-             + '<td class="col-time">' + esc(t.timestamp||'') + '</td>'
+             + '<td onclick="event.stopPropagation()">'
+             +   '<input type="checkbox" class="row-enabled" ' + (t.enabled===1?'checked':'') + ' data-id="' + t.id + '"'
+             +   ' onchange="onEnabledChange(this,' + t.id + ')"'
+             +   ' style="cursor:pointer;accent-color:#00FF88">'
+             + '</td>'
              + '</tr>';
     });
     tbody.innerHTML = html;
@@ -599,6 +615,24 @@ function onChkChange(chk, idx, id) {
     if (selectedIds[id]) row.classList.add('selected');
     else                  row.classList.remove('selected');
     updateSelBar(); updateChkAll();
+}
+
+// 태그 목록의 TIMESTAMP 컬럼을 대체한 ENABLED 토글 — 체크 즉시 /tag/update로 저장하고,
+// 실패하면 체크 상태를 롤백한다 (enabled=0인 태그는 LiveTagMonitorService 폴링 대상에서 제외됨).
+function onEnabledChange(chk, id) {
+    var t = tagRows.find(function(r){ return r.id === id; });
+    if (!t) return;
+    var enabled = chk.checked ? 1 : 0;
+    fetch(ROOT + '/tag/update', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ id: t.id, folderId: t.folderId, name: t.name, address: t.address, type: t.type, plcId: t.plcId, enabled: enabled })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+        if (d.success) { t.enabled = enabled; showToast(enabled ? '태그 사용' : '태그 미사용', 'ok'); }
+        else { chk.checked = !chk.checked; showToast(d.error||'변경 실패','err'); }
+    })
+    .catch(function(e){ chk.checked = !chk.checked; showToast(e.message,'err'); });
 }
 
 function toggleAllCheck(master) {
@@ -644,8 +678,9 @@ function clearTagTable() {
 function bulkChangePlc() {
     var ids = Object.keys(selectedIds).map(Number);
     if (!ids.length) { showToast('선택된 태그가 없습니다.','err'); return; }
-    var plcType = document.getElementById('selPlcSel').value;
-    if (!confirm(ids.length + '개 태그의 PLC를 [' + plcType + ']으로 변경하시겠습니까?')) return;
+    var plcId = document.getElementById('selPlcSel').value;
+    if (!plcId) { showToast('PLC를 선택하세요.','err'); return; }
+    if (!confirm(ids.length + '개 태그의 PLC를 [' + plcId + ']으로 변경하시겠습니까?')) return;
 
     var targets = tagRows.filter(function(t){ return !!selectedIds[t.id]; });
     var fid = getFolderId();
@@ -656,10 +691,9 @@ function bulkChangePlc() {
             clearSelection(); loadTags(); return;
         }
         var t = targets[i];
-        var addrNum = (t.address || '').toString().replace(/^D/i,'');
         fetch(ROOT + '/tag/update', {
             method:'POST', headers:{'Content-Type':'application/json'},
-            body: JSON.stringify({ id: t.id, folderId: t.folderId || fid, name: t.name, address: addrNum, type: t.type||'WORD', plcType: plcType })
+            body: JSON.stringify({ id: t.id, folderId: t.folderId || fid, name: t.name, address: t.address, type: t.type||'WORD', plcId: plcId, enabled: t.enabled })
         })
         .then(function(r){ return r.json(); })
         .then(function(d){ if(d.success) done++; else fail++; next(i+1); })
@@ -704,9 +738,10 @@ function openTagModal(mode) {
         document.getElementById('tagSaveBtn').textContent   = '수정';
         document.getElementById('tagId').value      = t.id;
         document.getElementById('tagName').value    = t.name    || '';
-        document.getElementById('tagAddress').value = (t.address||'').toString().replace(/^D/i,'');
+        document.getElementById('tagAddress').value = t.address || '';
         document.getElementById('tagType').value    = t.type    || 'WORD';
-        document.getElementById('tagPlcType').value = t.plcType || 'LS';
+        document.getElementById('tagPlcId').value   = t.plcId   || '';
+        document.getElementById('tagEnabled').value = (t.enabled===0) ? '0' : '1';
     } else {
         document.getElementById('tagModalTitle').textContent = 'TAG  추가';
         document.getElementById('tagSaveBtn').textContent   = '추가';
@@ -714,7 +749,7 @@ function openTagModal(mode) {
         document.getElementById('tagName').value    = '';
         document.getElementById('tagAddress').value = '';
         document.getElementById('tagType').value    = 'WORD';
-        document.getElementById('tagPlcType').value = 'LS';
+        document.getElementById('tagEnabled').value = '1';
     }
     document.getElementById('tagModal').classList.add('show');
     setTimeout(function(){ document.getElementById('tagName').focus(); }, 80);
@@ -723,19 +758,19 @@ function closeTagModal() { document.getElementById('tagModal').classList.remove(
 
 function confirmTag() {
     var name    = document.getElementById('tagName').value.trim();
-    var addrRaw = document.getElementById('tagAddress').value.trim();
+    var address = document.getElementById('tagAddress').value.trim();
     var type    = document.getElementById('tagType').value;
-    var plcType = document.getElementById('tagPlcType').value;
+    var plcId   = document.getElementById('tagPlcId').value;
+    var enabled = parseInt(document.getElementById('tagEnabled').value);
     var fid     = getFolderId();
 
     if (!name)    { showFieldErr('tagErr','태그 이름을 입력하세요.'); return; }
-    if (!addrRaw) { showFieldErr('tagErr','D주소를 입력하세요.'); return; }
+    if (!address) { showFieldErr('tagErr','주소를 입력하세요. (예: D100, M200)'); return; }
     if (!fid)     { showFieldErr('tagErr','폴더를 먼저 선택하세요.'); return; }
-    var addrNum = parseInt(addrRaw);
-    if (isNaN(addrNum)||addrNum<0||addrNum>65535) { showFieldErr('tagErr','유효한 D주소 (0~65535)'); return; }
+    if (!plcId)   { showFieldErr('tagErr','PLC를 선택하세요.'); return; }
 
     var url  = tagMode==='edit' ? ROOT+'/tag/update' : ROOT+'/tag/insert';
-    var body = { folderId:fid, name:name, address:String(addrNum), type:type, plcType:plcType };
+    var body = { folderId:fid, name:name, address:address, type:type, plcId:plcId, enabled:enabled };
     if (tagMode==='edit') body.id = parseInt(document.getElementById('tagId').value);
 
     fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) })
@@ -751,11 +786,12 @@ function confirmTag() {
 function openRangeModal() {
     var from = document.getElementById('genFrom').value;
     var to   = document.getElementById('genTo').value;
+    var dev  = document.getElementById('genDevice').value;
+    document.getElementById('rDevice').value  = dev;
     document.getElementById('rFrom').value    = from;
     document.getElementById('rTo').value      = to;
     document.getElementById('rPrefix').value  = '';
     document.getElementById('rType').value    = 'WORD';
-    document.getElementById('rPlcType').value = 'LS';
     document.getElementById('rangeErr').style.display = 'none';
     document.getElementById('rangeGenBtn').disabled   = false;
     document.getElementById('rangeGenBtn').textContent= '⚡ 생성';
@@ -765,6 +801,7 @@ function openRangeModal() {
 function closeRangeModal() { document.getElementById('rangeModal').classList.remove('show'); }
 
 function updateRangePreview() {
+    var dev  = document.getElementById('rDevice').value;
     var from = parseInt(document.getElementById('rFrom').value);
     var to   = parseInt(document.getElementById('rTo').value);
     var el   = document.getElementById('rangePreview');
@@ -772,15 +809,16 @@ function updateRangePreview() {
     if (from > to)  { el.innerHTML='<span style="color:#FF4466">시작 주소가 끝 주소보다 큽니다</span>'; return; }
     var cnt = to - from + 1;
     if (cnt > 500)  { el.innerHTML='<span style="color:#FF4466">최대 500개까지 생성 가능합니다</span>'; return; }
-    el.innerHTML = '→ <span>' + cnt + '개</span> 태그 생성 예정  (D' + from + ' ~ D' + to + ')';
+    el.innerHTML = '→ <span>' + cnt + '개</span> 태그 생성 예정  (' + dev + from + ' ~ ' + dev + to + ')';
 }
 
 function confirmRangeGen() {
+    var dev     = document.getElementById('rDevice').value;
     var from    = parseInt(document.getElementById('rFrom').value);
     var to      = parseInt(document.getElementById('rTo').value);
     var prefix  = document.getElementById('rPrefix').value.trim();
     var type    = document.getElementById('rType').value;
-    var plcType = document.getElementById('rPlcType').value;
+    var plcId   = document.getElementById('rPlcId').value;
     var fid     = getFolderId();
 
     if (isNaN(from)||isNaN(to)) { showFieldErr('rangeErr','주소를 입력하세요.'); return; }
@@ -788,6 +826,7 @@ function confirmRangeGen() {
     var cnt = to - from + 1;
     if (cnt > 500) { showFieldErr('rangeErr','최대 500개까지 생성 가능합니다.'); return; }
     if (!fid)      { showFieldErr('rangeErr','폴더를 먼저 선택하세요.'); return; }
+    if (!plcId)    { showFieldErr('rangeErr','PLC를 선택하세요.'); return; }
 
     var btn = document.getElementById('rangeGenBtn');
     btn.disabled = true;
@@ -796,7 +835,7 @@ function confirmRangeGen() {
 
     var tags = [];
     for (var d = from; d <= to; d++) {
-        tags.push({ folderId:fid, name: prefix ? (prefix+d) : ('D'+d), address:String(d), type:type, plcType:plcType });
+        tags.push({ folderId:fid, name: prefix ? (prefix+d) : (dev+d), address: dev+d, type:type, plcId:plcId, enabled:1 });
     }
 
     var done = 0, fail = 0;
